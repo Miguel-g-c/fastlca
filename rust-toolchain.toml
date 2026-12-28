@@ -1,0 +1,5 @@
+# The Rust that builds, checks and tests this repository; rustup installs it by itself. The
+# oldest one the crates support is `rust-version` in Cargo.toml. The Dockerfiles in
+# crates/solver/tests/linking name this version too.
+[toolchain]
+channel = "1.100.1"

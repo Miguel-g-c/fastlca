@@ -1,0 +1,17 @@
+name: Proposal
+description: A new feature, or a change in how something works
+labels: [enhancement]
+body:
+  - type: textarea
+    id: need
+    attributes:
+      label: What you want to do, and what stops you today
+      description: The program or the calculation where you need it.
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: Your idea
+      description: >-
+        If it's about speed or memory, add what you measured and on which matrices.

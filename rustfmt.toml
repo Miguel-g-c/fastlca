@@ -1,0 +1,3 @@
+max_width = 100
+# a call, a chain or a struct stays on one line while it fits
+use_small_heuristics = "Max"

@@ -1,0 +1,26 @@
+# What cargo-deny checks of the crates we depend on: `cargo deny check`, also run by
+# .github/workflows/deny.yml. https://embarkstudios.github.io/cargo-deny
+
+[advisories]
+yanked = "deny"
+
+[licenses]
+# permissive ones, and our own. A crate under any other license stops the check: whether it
+# may go in the libraries and the wheels is a decision to take, not a line to add here
+allow = [
+    "Apache-2.0",
+    "Apache-2.0 WITH LLVM-exception",
+    "BSD-2-Clause",
+    "MIT",
+    "MPL-2.0",
+    "Unicode-3.0",
+]
+
+[bans]
+multiple-versions = "allow"
+wildcards = "deny"
+allow-wildcard-paths = true
+
+[sources]
+unknown-registry = "deny"
+unknown-git = "deny"

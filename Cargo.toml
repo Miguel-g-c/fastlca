@@ -1,0 +1,61 @@
+# fastLCA: a sparse solver for life cycle assessment and the LCA calculations on top of it.
+#
+#   crates/solver          fastlca-solver         the solver; needs a BLAS and LAPACK, nothing else
+#   crates/lca             fastlca                LCA calculations on the solver
+#   crates/test-matrices   fastlca-test-matrices  synthetic matrices and matrix files for tests and
+#                                                 benchmarks
+#   python                 fastlca-python         the extension module of the Python package; uv and
+#                                                 maturin build it
+#   integrations/openlca   fastlca-openlca        a stand-in for openLCA's native library
+#   benchmarks/solvers     fastlca-benchmark      the solver against KLU, UMFPACK, PARDISO, faer and
+#                                                 dense LAPACK; needs SuiteSparse
+#
+# `cargo build` and `cargo test` cover the libraries. The others are asked for by name:
+# `cargo build --release -p fastlca-benchmark`.
+[workspace]
+resolver = "3"
+members = ["crates/*", "python", "integrations/openlca", "benchmarks/solvers"]
+default-members = ["crates/solver", "crates/lca", "crates/test-matrices"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+# the oldest Rust the published crates and the bindings compile with, checked by the continuous
+# integration: 1.89 brought AVX-512. The repository itself is built with rust-toolchain.toml
+rust-version = "1.89"
+license = "MPL-2.0"
+repository = "https://github.com/Miguel-g-c/fastlca"
+
+[workspace.dependencies]
+fastlca-solver = { path = "crates/solver", version = "0.1.0" }
+fastlca = { path = "crates/lca", version = "0.1.0" }
+fastlca-test-matrices = { path = "crates/test-matrices" }
+# Windows only, in the libraries and programs that nothing else links. The heap of Windows gives
+# every block above 1 MB back to the system when it is freed, so each factorization would pay for
+# new pages. mimalloc keeps them
+mimalloc = { version = "0.1", default-features = false }
+rand = "0.10.4"
+rand_distr = "0.6.0"
+rayon = "1.12.0"
+
+# What the compiler and Clippy check in every crate, besides Clippy's default groups. The
+# continuous integration turns the warnings into errors.
+[workspace.lints.rust]
+# `unsafe` needs an `#[allow(unsafe_code)]` beside it, so that nobody adds it unseen
+unsafe_code = "deny"
+
+[workspace.lints.clippy]
+# every unsafe block says why it is sound
+undocumented_unsafe_blocks = "warn"
+# one index that walks several arrays is the plain way to write a numerical kernel
+needless_range_loop = "allow"
+# `!(error <= tolerance)` is meant: unlike `error > tolerance`, it is also true for a NaN
+neg_cmp_op_on_partial_ord = "allow"
+# `as_chunks` changes the machine code of the inner loops, and it is not faster
+chunks_exact_to_as_chunks = "allow"
+
+[profile.release]
+opt-level = 3
+lto = "fat"
+codegen-units = 1
+debug = false

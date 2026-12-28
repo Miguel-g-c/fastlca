@@ -1,0 +1,40 @@
+# What olca_core.sh expects of openLCA's tests run with libfastlca_openlca. One entry per line:
+#
+#   <suite> total <n>                                 the number of tests that run
+#   <suite> fail <class>.<method> <arch> <message>    a test known to fail (arch: any,
+#                                                     arm64 or x64), with the start of its
+#                                                     failure message
+#   <suite> pass <class> <n>                          a class that must run and pass n tests
+#
+# The suites are olca-core (olca-modules) and olca-native. The run fails on a different
+# total, on a failure not listed here or with another message, and on a listed class that
+# did not pass exactly n tests (without the library they skip or fail).
+
+olca-core total 870
+olca-native total 11
+
+# The classes run in alphabetical order (in_container.sh). Some results depend on the
+# order, and these entries hold for that order only.
+
+# Upstream: it fails the same way with no native library and with openLCA's own, and
+# passes when run alone (it depends on the order of the tests).
+olca-core fail org.openlca.core.database.usage.UsedParametersTest.testParameterRedefinitionSet any Cannot read field "value" because "redefP1" is null
+
+# The native tests of olca-core. MatrixExceptionTest and UmfpackTest have one @Ignore test
+# each, not counted here. BasicSolverTest runs each case with the Java and the native
+# solver (4 without the library).
+olca-core pass org.openlca.core.matrix.solvers.BlasTest 3
+olca-core pass org.openlca.core.matrix.solvers.LapackTest 4
+olca-core pass org.openlca.core.matrix.solvers.DenseFactorizationTest 3
+olca-core pass org.openlca.core.matrix.solvers.SparseFactorizationTest 3
+olca-core pass org.openlca.core.matrix.solvers.UmfpackTest 2
+olca-core pass org.openlca.core.matrix.solvers.MatrixExceptionTest 6
+olca-core pass org.openlca.core.matrix.solvers.BasicSolverTest 8
+olca-core pass org.openlca.core.results.providers.ResultProviderTest 155
+
+# olca-native's own suite (11 tests)
+olca-native pass org.openlca.nativelib.BlasTest 2
+olca-native pass org.openlca.nativelib.LapackTest 4
+olca-native pass org.openlca.nativelib.UmfpackTest 1
+olca-native pass org.openlca.nativelib.NativeLibTest 2
+olca-native pass org.openlca.nativelib.IndexTest 2

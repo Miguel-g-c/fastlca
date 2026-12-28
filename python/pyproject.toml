@@ -1,0 +1,88 @@
+[build-system]
+requires = ["maturin>=1.9.2"]
+build-backend = "maturin"
+
+[project]
+name = "fastlca"
+# from Cargo.toml
+dynamic = ["version"]
+description = "A sparse LU solver for life cycle assessment and input-output matrices."
+readme = "README.md"
+license = "MPL-2.0"
+authors = [{ name = "Miguel García-Casas" }]
+# LICENSE_AMD.txt: the ordering the solver ports. LICENSES_rust.txt: the crates compiled into the
+# extension (wheels/rust_notices.py)
+license-files = ["LICENSE", "LICENSE_AMD.txt", "LICENSES_rust.txt"]
+requires-python = ">=3.9"
+# the oldest pair with wheels for Python 3.9 on macOS arm64 (numpy 1.21.0, scipy 1.7.3);
+# tests/test_errors.py passes with it
+dependencies = ["numpy>=1.21", "scipy>=1.7.3"]
+keywords = ["life cycle assessment", "LCA", "input-output", "sparse", "LU", "linear solver"]
+classifiers = [
+    "Intended Audience :: Science/Research",
+    "Operating System :: MacOS",
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Rust",
+    "Topic :: Scientific/Engineering",
+    "Topic :: Scientific/Engineering :: Mathematics",
+    "Typing :: Typed",
+]
+
+[project.urls]
+Repository = "https://github.com/Miguel-g-c/fastlca"
+Issues = "https://github.com/Miguel-g-c/fastlca/issues"
+Changelog = "https://github.com/Miguel-g-c/fastlca/blob/main/CHANGELOG.md"
+
+[dependency-groups]
+dev = [
+    # for `stubtest`, which compares the .pyi of the extension with the module
+    "mypy",
+    "pytest",
+    "ruff",
+    # wheels/check.py reads the thread counts of every BLAS with it
+    "threadpoolctl",
+    "ty",
+]
+
+[tool.maturin]
+python-source = "python"
+module-name = "fastlca._native"
+exclude = [
+    # compiled files a test run leaves in the source tree
+    "**/__pycache__/**",
+    # the wheel build scripts: not needed to build or test
+    { path = "wheels/**", format = "sdist" },
+]
+
+[tool.uv]
+# what makes `uv sync` and `uv run` build the extension again
+cache-keys = [
+    { file = "pyproject.toml" },
+    { file = "Cargo.toml" },
+    { file = "src/**/*.rs" },
+    { file = "python/**/*.py" },
+    { file = "python/**/*.pyi" },
+    { file = "../Cargo.toml" },
+    { file = "../Cargo.lock" },
+    { file = "../crates/lca/**/*.rs" },
+    { file = "../crates/solver/**/*.rs" },
+]
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+extend-select = [
+    "B",      # likely bugs
+    "I",      # order of the imports
+    "RUF100", # a `noqa` that suppresses nothing
+    "UP",     # syntax older than the oldest Python supported
+]
+
+[tool.ruff.lint.isort]
+known-first-party = ["fastlca"]
+
+[tool.ruff.format]
+docstring-code-format = true

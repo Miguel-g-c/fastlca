@@ -1,0 +1,19 @@
+target/
+benchmarks/third_party/
+benchmarks/results/
+# Databases stay on the machine of whoever downloaded them, also as a matrix made of one
+*.csc
+*.mtx
+# The order matters: the last two
+# rules win over the exceptions before them.
+benchmarks/data/**
+!benchmarks/data/**/
+!benchmarks/data/**/README.md
+!benchmarks/data/**/*.py
+benchmarks/data/**/raw/
+benchmarks/data/**/output/
+.venv/
+__pycache__/
+*.so
+*.dylib
+.DS_Store

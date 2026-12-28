@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 298" width="880" height="298" role="img" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">
+<title>Monte Carlo in Brightway. Milliseconds per draw. Shorter is faster</title>
+<rect width="880" height="298" rx="8" fill="#0d1117"/>
+<text x="24.0" y="38.0" fill="#e6edf3" font-size="18" font-weight="600" text-anchor="start">Monte Carlo in Brightway</text>
+<text x="24.0" y="59.0" fill="#9198a1" font-size="13" font-weight="400" text-anchor="start">Milliseconds per draw. Shorter is faster</text>
+<rect x="24.0" y="76.0" width="14.0" height="9" fill="#1b64be"/>
+<rect x="40.0" y="76.0" width="14.0" height="9" fill="#565e69"/>
+<text x="60.0" y="85.0" fill="#9198a1" font-size="12" font-weight="400" text-anchor="start">drawing the amounts, the same for every solver</text>
+<rect x="374.4" y="76.0" width="14.0" height="9" fill="#6aabf1"/>
+<rect x="390.4" y="76.0" width="14.0" height="9" fill="#b1bac4"/>
+<text x="410.4" y="85.0" fill="#9198a1" font-size="12" font-weight="400" text-anchor="start">the solve and the rest</text>
+<text x="24.0" y="118.0" fill="#e6edf3" font-size="14" font-weight="600" text-anchor="start">BAFU:2026 v2</text>
+<text x="856.0" y="118.0" fill="#9198a1" font-size="12" font-weight="400" text-anchor="end"></text>
+<path d="M212.0 130.0V234.0" stroke="#262c36" fill="none"/>
+<text x="212.0" y="247.0" fill="#9198a1" font-size="10" font-weight="400" text-anchor="middle">0 ms</text>
+<path d="M303.3 130.0V234.0" stroke="#262c36" fill="none"/>
+<text x="303.3" y="247.0" fill="#9198a1" font-size="10" font-weight="400" text-anchor="middle">20 ms</text>
+<path d="M394.6 130.0V234.0" stroke="#262c36" fill="none"/>
+<text x="394.6" y="247.0" fill="#9198a1" font-size="10" font-weight="400" text-anchor="middle">40 ms</text>
+<path d="M485.9 130.0V234.0" stroke="#262c36" fill="none"/>
+<text x="485.9" y="247.0" fill="#9198a1" font-size="10" font-weight="400" text-anchor="middle">60 ms</text>
+<path d="M577.2 130.0V234.0" stroke="#262c36" fill="none"/>
+<text x="577.2" y="247.0" fill="#9198a1" font-size="10" font-weight="400" text-anchor="middle">80 ms</text>
+<path d="M668.5 130.0V234.0" stroke="#262c36" fill="none"/>
+<text x="668.5" y="247.0" fill="#9198a1" font-size="10" font-weight="400" text-anchor="middle">100 ms</text>
+<path d="M759.8 130.0V234.0" stroke="#262c36" fill="none"/>
+<text x="759.8" y="247.0" fill="#9198a1" font-size="10" font-weight="400" text-anchor="middle">120 ms</text>
+<text x="202.0" y="144.0" fill="#e6edf3" font-size="12" font-weight="400" text-anchor="end">SuperLU</text>
+<rect x="212.0" y="135.5" width="12.0" height="9" fill="#565e69"/>
+<path d="M226.0 135.5h575.0a3.0 3.0 0 0 1 3.0 3.0v3.0a3.0 3.0 0 0 1 -3.0 3.0h-575.0z" fill="#b1bac4"/>
+<g stroke="#0d1117" stroke-width="3" stroke-linejoin="round" paint-order="stroke"><text x="810.0" y="143.5" fill="#e6edf3" font-size="10.5" font-weight="400" text-anchor="start">129.7 ms</text></g>
+<text x="202.0" y="164.0" fill="#e6edf3" font-size="12" font-weight="400" text-anchor="end">KLU</text>
+<rect x="212.0" y="155.5" width="12.0" height="9" fill="#565e69"/>
+<path d="M226.0 155.5h160.4a3.0 3.0 0 0 1 3.0 3.0v3.0a3.0 3.0 0 0 1 -3.0 3.0h-160.4z" fill="#b1bac4"/>
+<g stroke="#0d1117" stroke-width="3" stroke-linejoin="round" paint-order="stroke"><text x="395.4" y="163.5" fill="#e6edf3" font-size="10.5" font-weight="400" text-anchor="start">38.9 ms</text></g>
+<text x="202.0" y="184.0" fill="#e6edf3" font-size="12" font-weight="400" text-anchor="end">UMFPACK</text>
+<rect x="212.0" y="175.5" width="12.0" height="9" fill="#565e69"/>
+<path d="M226.0 175.5h117.5a3.0 3.0 0 0 1 3.0 3.0v3.0a3.0 3.0 0 0 1 -3.0 3.0h-117.5z" fill="#b1bac4"/>
+<g stroke="#0d1117" stroke-width="3" stroke-linejoin="round" paint-order="stroke"><text x="352.5" y="183.5" fill="#e6edf3" font-size="10.5" font-weight="400" text-anchor="start">29.5 ms</text></g>
+<text x="202.0" y="204.0" fill="#e6edf3" font-size="12" font-weight="400" text-anchor="end">fastlca, monte_carlo()</text>
+<rect x="212.0" y="195.5" width="12.0" height="9" fill="#1b64be"/>
+<path d="M226.0 195.5h16.3a3.0 3.0 0 0 1 3.0 3.0v3.0a3.0 3.0 0 0 1 -3.0 3.0h-16.3z" fill="#6aabf1"/>
+<g stroke="#0d1117" stroke-width="3" stroke-linejoin="round" paint-order="stroke"><text x="251.3" y="203.5" fill="#e6edf3" font-size="10.5" font-weight="400" text-anchor="start">7.3 ms</text></g>
+<text x="202.0" y="224.0" fill="#e6edf3" font-size="12" font-weight="400" text-anchor="end">fastlca, enable()</text>
+<rect x="212.0" y="215.5" width="12.0" height="9" fill="#1b64be"/>
+<path d="M226.0 215.5h14.2a3.0 3.0 0 0 1 3.0 3.0v3.0a3.0 3.0 0 0 1 -3.0 3.0h-14.2z" fill="#6aabf1"/>
+<g stroke="#0d1117" stroke-width="3" stroke-linejoin="round" paint-order="stroke"><text x="249.2" y="223.5" fill="#e6edf3" font-size="10.5" font-weight="400" text-anchor="start">6.8 ms</text></g>
+<text x="24.0" y="276.0" fill="#9198a1" font-size="11" font-weight="400" text-anchor="start">Apple M6, one thread</text>
+</svg>

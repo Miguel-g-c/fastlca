@@ -1,0 +1,15 @@
+cff-version: 1.2.0
+message: If you use fastLCA in your work, please cite it with this information.
+title: "fastLCA: a sparse solver for life cycle assessment and input-output matrices"
+type: software
+authors:
+  - given-names: Miguel
+    family-names: García-Casas
+    orcid: https://orcid.org/0000-0003-3197-0563
+license: MPL-2.0
+repository-code: https://github.com/Miguel-g-c/fastlca
+keywords:
+  - life cycle assessment
+  - input-output analysis
+  - sparse linear solver
+  - LU factorization

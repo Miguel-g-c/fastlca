@@ -1,0 +1,22 @@
+[package]
+name = "fastlca-openlca"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+publish = false
+description = "The fastLCA solver behind the JNI interface of openLCA's olca-native (org.openlca.julia.Julia)"
+
+[lib]
+name = "fastlca_openlca"
+crate-type = ["cdylib"]
+
+[dependencies]
+fastlca-solver.workspace = true
+jni-sys = "0.3"
+
+[target.'cfg(windows)'.dependencies]
+mimalloc.workspace = true
+
+[lints]
+workspace = true

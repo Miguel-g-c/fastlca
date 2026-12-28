@@ -1,0 +1,43 @@
+[package]
+name = "fastlca-solver"
+description = "Sparse LU for life cycle assessment technology matrices: block triangular form, multifrontal factorization of the cyclic core, mixed precision, verified solves"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+readme = "README.md"
+keywords = ["sparse", "lu", "linear-algebra", "lca", "input-output"]
+categories = ["mathematics", "science", "algorithms"]
+# the BLAS and LAPACK chosen by build.rs, announced to the build scripts of dependent crates
+links = "fastlca_blas"
+# The integration tests need fastlca-test-matrices and the feature `internals`, which a
+# published manifest cannot give them. The package runs the unit tests and the doc tests.
+exclude = ["/tests/"]
+
+[features]
+# Opens parts of the private modules, for a program that measures the solver and for the
+# crate's own tests: the experiment settings, solves with no check, GMRES with any
+# preconditioner, the factorization below the check, the dense kernels, the ordering, the
+# thread control of the BLAS, the cap on the vector level. Only what cannot be written on
+# the public interface belongs behind it: a helper that can lives outside the crate.
+# Outside semantic versioning: anything behind it can change in any release.
+internals = []
+# Counters per stage and the laps of the analysis (`profile::report`).
+# Off, no clock is read and no counter exists. Outside semantic versioning as well.
+profile = []
+
+[dependencies]
+rayon.workspace = true
+
+[dev-dependencies]
+# the crate's own tests see the internals (a path only: the published manifest drops it)
+fastlca-solver = { path = ".", features = ["internals"] }
+fastlca-test-matrices.workspace = true
+rand.workspace = true
+# the generators of `src/synth.rs`, for the unit tests; `std_math` as in `fastlca-test-matrices`,
+# so that the matrices are the same in every build
+rand_distr = { workspace = true, features = ["std_math"] }
+
+[lints]
+workspace = true

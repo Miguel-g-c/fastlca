@@ -1,0 +1,20 @@
+[package]
+name = "fastlca-test-matrices"
+description = "Matrices for the tests and benchmarks of fastLCA: synthetic technology matrices and impact data, the binary matrix file, measures of a matrix"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish = false
+
+[dependencies]
+fastlca-solver.workspace = true
+rand.workspace = true
+# `std_math`: the log-normal values come from the standard library's exp in every build.
+# Without it they come from the `libm` crate, unless another crate of the same build turns
+# on `num-traits/std`, and the matrices of `cargo test -p fastlca-solver` differ in the
+# last bits from those of `cargo test --workspace`. The normal draws of `fastlca`'s Monte
+# Carlo do not depend on it.
+rand_distr = { workspace = true, features = ["std_math"] }
+
+[lints]
+workspace = true

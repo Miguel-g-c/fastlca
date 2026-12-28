@@ -1,0 +1,203 @@
+# Linter and tests of the workspace libraries, of the Python packages and of the benchmarks. The
+# benchmark crate (fastlca-benchmark) links SuiteSparse, so only the job `benchmarks` builds it.
+#
+# Every pull request push and every push to main: the Linux jobs `linux`, `python`,
+# `benchmarks` and `oldest-rust`, and in a public repository macOS and Windows too (`full`), where the runners
+# are free. In a private one those two are started by hand (Actions > CI > Run workflow, on
+# any branch), or once for the head commit of a pull request when the label `ci-full` is added
+# to it. To run them again on a later commit, remove the label and add it again.
+#
+# Rust is the version in rust-toolchain.toml.
+name: CI
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, labeled]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# a newer commit on the same pull request or branch cancels the run in progress; adding a
+# label is its own group, so it does not cancel the Linux run of the same commit
+concurrency:
+  group: ci-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref }}-${{ github.event.label.name }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+  CARGO_INCREMENTAL: "0"
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  linux:
+    # adding a label does not change the commit, which already ran here
+    if: github.event.action != 'labeled'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      OPENBLAS_NUM_THREADS: "1"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: OpenBLAS (libopenblas-dev)
+        run: sudo apt-get update -q && sudo apt-get install -y -q --no-install-recommends libopenblas-dev
+      - name: Rust
+        run: rustup toolchain install --profile minimal --no-self-update && rustup component add clippy rustfmt
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+      - name: Format
+        run: cargo fmt --all --check
+      - name: Clippy
+        run: |
+          cargo clippy --locked --workspace --exclude fastlca-benchmark --all-targets -- -D warnings
+          cargo clippy --locked -p fastlca-solver --features profile --all-targets -- -D warnings
+      - name: Tests
+        run: cargo test --locked --release --workspace --exclude fastlca-benchmark --no-fail-fast -- --test-threads=1
+      # the report of the `profile` feature shows which elimination a Tuning setting chooses
+      - name: Tests of the profile feature
+        run: cargo test --locked --release -p fastlca-solver --features profile --test profile -- --test-threads=1
+      # one command for both can drop the links from the second to the first without a warning
+      - name: Docs
+        env:
+          RUSTDOCFLAGS: "-D warnings"
+        run: |
+          cargo doc --locked --no-deps -p fastlca-solver
+          cargo doc --locked --no-deps -p fastlca
+
+  # the published crates and the bindings compile with the oldest Rust they declare. x86-64,
+  # because the AVX-512 code is what needs it
+  oldest-rust:
+    if: github.event.action != 'labeled'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Check with the rust-version of Cargo.toml
+        run: |
+          oldest=$(sed -n 's/^rust-version = "\(.*\)"$/\1/p' Cargo.toml)
+          rustup toolchain install "$oldest" --profile minimal --no-self-update
+          cargo "+$oldest" --version
+          cargo "+$oldest" check --locked -p fastlca-solver -p fastlca -p fastlca-python -p fastlca-openlca
+
+  python:
+    if: github.event.action != 'labeled'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        # fastlca-brightway builds the package of python/ and runs on it
+        folder: [python, integrations/brightway]
+    env:
+      OPENBLAS_NUM_THREADS: "1"
+    defaults:
+      run:
+        shell: bash
+        working-directory: ${{ matrix.folder }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: OpenBLAS
+        run: sudo apt-get update -q && sudo apt-get install -y -q --no-install-recommends libopenblas-dev
+      - name: Rust
+        run: rustup toolchain install --profile minimal --no-self-update
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      - name: Build the package and install the tools
+        run: uv sync --locked ${{ matrix.folder == 'integrations/brightway' && '--group examples' || '' }}
+      - name: Ruff
+        run: uv run --no-sync ruff check && uv run --no-sync ruff format --check
+      - name: ty
+        run: uv run --no-sync ty check
+      - name: Tests
+        run: uv run --no-sync pytest -q -rs tests
+
+  benchmarks:
+    if: github.event.action != 'labeled'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      OPENBLAS_NUM_THREADS: "1"
+    defaults:
+      run:
+        shell: bash
+        working-directory: benchmarks
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: OpenBLAS and SuiteSparse
+        run: sudo apt-get update -q && sudo apt-get install -y -q --no-install-recommends libopenblas-dev libsuitesparse-dev
+      - name: Rust
+        run: rustup toolchain install --profile minimal --no-self-update && rustup component add clippy
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      - name: Install the tools
+        run: uv sync --locked --all-groups
+      - name: Ruff
+        run: uv run --no-sync ruff check && uv run --no-sync ruff format --check
+      - name: ty
+        run: uv run --no-sync ty check
+      # the second one compiles the PARDISO comparator, which needs MKL only to link
+      - name: Clippy
+        run: |
+          cargo clippy --locked -p fastlca-benchmark --all-targets -- -D warnings
+          RUSTFLAGS="--cfg mkl_pardiso" cargo clippy --locked -p fastlca-benchmark --all-targets -- -D warnings
+      - name: Tests of the program
+        run: cargo test --locked --release -p fastlca-benchmark --no-fail-fast -- --test-threads=1
+      - name: Build the program
+        run: cargo build --locked --release -p fastlca-benchmark
+      - name: Tests of the tool
+        run: uv run --no-sync pytest -q -rs
+      - name: From a dataset to a report
+        run: |
+          uv run --no-sync bench data build synthetic/process-5000
+          uv run --no-sync bench run synthetic/process-5000 --quick --output results/ci.jsonl
+          uv run --no-sync bench report results/ci.jsonl
+          uv run --no-sync bench chart results/ci.jsonl --output results/ci.svg
+
+  full:
+    if: >-
+      (!github.event.repository.private && github.event.action != 'labeled') ||
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.action == 'labeled' && github.event.label.name == 'ci-full')
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    env:
+      # the BLAS thread variable of each system (Accelerate on macOS, OpenBLAS on Windows)
+      VECLIB_MAXIMUM_THREADS: "1"
+      OPENBLAS_NUM_THREADS: "1"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: OpenBLAS (Windows, the release archive)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $zip = "$env:RUNNER_TEMP\openblas.zip"
+          $dir = "$env:RUNNER_TEMP\openblas"
+          Invoke-WebRequest -Uri https://github.com/OpenMathLib/OpenBLAS/releases/download/v0.3.34/OpenBLAS-0.3.34-x64.zip -OutFile $zip
+          $hash = (Get-FileHash $zip -Algorithm SHA256).Hash
+          if ($hash -ne "E9CB6134541F36C27346D5FC5995652F060FBA227CEBBBABCBDA5A5A44D7C76B") { throw "OpenBLAS archive hash $hash" }
+          Expand-Archive $zip -DestinationPath $dir
+          "FASTLCA_BLAS_DIR=$dir\lib" >> $env:GITHUB_ENV
+          # the test executables load libopenblas.dll from PATH
+          "$dir\bin" >> $env:GITHUB_PATH
+      - name: Rust
+        run: rustup toolchain install --profile minimal --no-self-update
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+      - name: Tests
+        run: cargo test --locked --release --workspace --exclude fastlca-benchmark --no-fail-fast -- --test-threads=1

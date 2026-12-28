@@ -1,0 +1,18 @@
+# A program outside the solver's workspace that depends on it, for ../check.sh.
+[package]
+name = "linking-check"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+[features]
+# the two build-script lines of crates/solver/BLAS.md that give FASTLCA_BLAS_DIR as rpath
+rpath = []
+# with FASTLCA_BLAS=none: link a BLAS of its own
+own-blas = []
+
+[dependencies]
+fastlca-solver = { path = "../../..", features = ["internals"] }
+
+# not a member of the repository's workspace
+[workspace]

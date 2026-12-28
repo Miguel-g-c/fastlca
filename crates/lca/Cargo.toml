@@ -1,0 +1,26 @@
+[package]
+name = "fastlca"
+description = "Life cycle assessment calculations on the fastLCA solver: impact intensities, sensitivities, Monte Carlo"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+readme = "README.md"
+keywords = ["lca", "life-cycle", "sustainability", "input-output", "monte-carlo"]
+categories = ["science", "mathematics"]
+# The tests need fastlca-test-matrices, which a published manifest cannot give them. The package
+# runs the doc tests.
+exclude = ["/tests/"]
+
+[dependencies]
+fastlca-solver.workspace = true
+rand.workspace = true
+rand_distr.workspace = true
+rayon.workspace = true
+
+[dev-dependencies]
+fastlca-test-matrices.workspace = true
+
+[lints]
+workspace = true

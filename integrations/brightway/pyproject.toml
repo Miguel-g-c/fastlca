@@ -1,0 +1,54 @@
+[build-system]
+requires = ["uv_build>=0.14.0,<0.15"]
+build-backend = "uv_build"
+
+[project]
+name = "fastlca-brightway"
+version = "0.1.0"
+description = "Unofficial: makes Brightway's bw2calc solve with fastlca, for tests and benchmarks."
+readme = "README.md"
+license = "MPL-2.0"
+license-files = ["LICENSE"]
+authors = [{ name = "Miguel García-Casas" }]
+requires-python = ">=3.11"
+dependencies = ["bw2calc>=4.2,<5", "fastlca>=0.1,<0.2"]
+keywords = ["life cycle assessment", "LCA", "Brightway", "bw2calc", "linear solver"]
+classifiers = [
+    "Private :: Do Not Upload",
+    "Intended Audience :: Science/Research",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Topic :: Scientific/Engineering",
+    "Typing :: Typed",
+]
+
+[project.urls]
+Repository = "https://github.com/Miguel-g-c/fastlca"
+Issues = "https://github.com/Miguel-g-c/fastlca/issues"
+
+[dependency-groups]
+dev = ["pytest", "ruff", "ty"]
+# examples/monte_carlo.py. fastlca-benchmarks draws its graph. PyKLU has no wheel for Linux on ARM.
+examples = ["fastlca-benchmarks", "pyklu; sys_platform != 'linux' or platform_machine != 'aarch64'"]
+
+# for development: the packages of this repository
+[tool.uv.sources]
+fastlca = { path = "../../python" }
+fastlca-benchmarks = { path = "../../benchmarks", editable = true }
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+extend-select = [
+    "B",      # likely bugs
+    "I",      # order of the imports
+    "RUF100", # a `noqa` that suppresses nothing
+    "UP",     # syntax older than the oldest Python supported
+]
+
+[tool.ruff.lint.isort]
+known-first-party = ["fastlca_brightway"]
+
+[tool.ruff.format]
+docstring-code-format = true
