@@ -1,5 +1,5 @@
 """A check of an installed wheel, run by build.sh in a fresh environment. With numpy
-imported first, factorizations on 4 threads must leave numpy's BLAS at the thread count
+imported first, factorizations on several threads must leave numpy's BLAS at the thread count
 it had. With a bundled OpenBLAS (Linux, Windows), the solver must also be seen to set the count
 of its own copy while it factorizes. Prints what threadpoolctl shows. Needs numpy, scipy
 and threadpoolctl."""
@@ -35,9 +35,9 @@ def show(label, libs):
         )
 
 
-def factorize_and_sample(a, times=3):
-    """Factorizes `a` on 4 threads `times` times while a second thread reads the thread
-    counts of every BLAS: {path: the counts seen}."""
+def factorize_and_sample(a, solver_threads, times=3):
+    """Factorizes `a` on `solver_threads` threads `times` times while a second thread reads the
+    thread counts of every BLAS: {path: the counts seen}."""
     seen = {}
     done = threading.Event()
 
@@ -51,7 +51,7 @@ def factorize_and_sample(a, times=3):
     sampler.start()
     try:
         for _ in range(times):
-            f = fastlca.factorized(a, threads=4)
+            f = fastlca.factorized(a, threads=solver_threads)
     finally:
         done.set()
         sampler.join()
@@ -63,15 +63,19 @@ def factorize_and_sample(a, times=3):
 print("fastlca", fastlca.__version__, "numpy", np.__version__)
 before = blas()
 show("before", before)
+# A BLAS starts with one thread per core. Only a count that none of them starts with shows that the
+# solver set it.
+starting_counts = {threads for _, _, threads in before.values()}
+solver_threads = next(count for count in (4, 3, 2) if count not in starting_counts)
 # a dense matrix: one large front, which the solver gives to the BLAS
 rng = np.random.default_rng(5)
 n = 2500
 a = sp.csc_matrix(-rng.random((n, n)) / n + np.eye(n) * 1.5)
 ours = [p for p in before if is_ours(p)]
 for attempt in range(1, 4):
-    seen = factorize_and_sample(a)
+    seen = factorize_and_sample(a, solver_threads)
     print(
-        f"seen during factorizations (attempt {attempt}):",
+        f"seen during factorizations on {solver_threads} threads (attempt {attempt}):",
         {Path(p).name: sorted(c) for p, c in seen.items()},
     )
     for path, counts in seen.items():
