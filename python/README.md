@@ -12,9 +12,9 @@ solves against the matrix, and raises an error when an answer cannot be trusted.
 pip install fastlca
 ```
 
-It needs Python 3.9 or later, numpy and scipy. Wheels are built for macOS on Apple silicon and
-for Linux on x86-64 and ARM64 (glibc 2.28 or later). Elsewhere pip builds it from source, which
-needs Rust 1.89 or later and a BLAS with LAPACK
+It needs Python 3.10 or later, numpy and scipy. Wheels are built for macOS on Apple silicon, for
+Windows on x86-64, and for Linux on x86-64 and ARM64 (glibc 2.28 or later). Elsewhere pip builds it
+from source, which needs Rust 1.89 or later and a BLAS with LAPACK
 ([how to choose one](https://github.com/Miguel-g-c/fastlca/blob/main/crates/solver/BLAS.md)).
 
 ## Use

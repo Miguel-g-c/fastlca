@@ -14,7 +14,7 @@ test = false
 
 [dependencies]
 numpy = "0.30.0"
-pyo3 = { version = "0.30.1", features = ["extension-module", "abi3-py39"] }
+pyo3 = { version = "0.30.1", features = ["extension-module", "abi3-py310"] }
 fastlca.workspace = true
 
 [target.'cfg(windows)'.dependencies]

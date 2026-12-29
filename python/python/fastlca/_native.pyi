@@ -1,10 +1,9 @@
 # Types of the extension module (python/src/lib.rs). The docstrings are in the module itself.
 from collections.abc import Sequence
-from typing import Any, final
+from typing import Any, TypeAlias, final
 
 import numpy as np
 from numpy.typing import ArrayLike, NDArray
-from typing_extensions import TypeAlias
 
 # A square scipy.sparse matrix or array; anything with `tocsc()`, `shape` and real values.
 _Sparse: TypeAlias = Any
