@@ -3,6 +3,10 @@
 The Rust crates and the Python package share one version number. While it is 0.x, a new minor
 version can change the interface.
 
+## Unreleased
+
+- The Python package needs Python 3.10 or later, and numpy 1.21.3 or later.
+
 ## 0.1.0 (2026-12-29)
 
 The first release:

@@ -13,10 +13,10 @@ authors = [{ name = "Miguel García-Casas" }]
 # LICENSE_AMD.txt: the ordering the solver ports. LICENSES_rust.txt: the crates compiled into the
 # extension (wheels/rust_notices.py)
 license-files = ["LICENSE", "LICENSE_AMD.txt", "LICENSES_rust.txt"]
-requires-python = ">=3.9"
-# the oldest pair with wheels for Python 3.9 on macOS arm64 (numpy 1.21.0, scipy 1.7.3);
+requires-python = ">=3.10"
+# the oldest pair with wheels for Python 3.10 on every system that has a wheel of fastlca;
 # tests/test_errors.py passes with it
-dependencies = ["numpy>=1.21", "scipy>=1.7.3"]
+dependencies = ["numpy>=1.21.3", "scipy>=1.7.3"]
 keywords = ["life cycle assessment", "LCA", "input-output", "sparse", "LU", "linear solver"]
 classifiers = [
     "Intended Audience :: Science/Research",

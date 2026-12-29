@@ -2,7 +2,7 @@
 
 `build.sh` builds the wheel of one platform and tests it in a fresh environment. It uploads
 nothing: `.github/workflows/release.yml` runs it on every platform for a release. The wheel is
-abi3: one wheel per platform serves Python 3.9 and later.
+abi3: one wheel per platform serves Python 3.10 and later.
 
 ```sh
 python/wheels/build.sh macos OUT           # on a Mac with Apple silicon
