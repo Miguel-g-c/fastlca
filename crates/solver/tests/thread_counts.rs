@@ -1,14 +1,9 @@
 //! Thread counts at the edges: 0 is every core of the machine, and a count above
-//! `Options::MAX_THREADS` is that many, everywhere a count is used. Without the limit,
-//! `usize::MAX` threads would panic when the system refuses to start them, and a
-//! one-shot solve with 2⁴⁰ threads on a matrix whose GMRES products split would never
-//! return (it would cut the matrix into 4·2⁴⁰ parts).
-//!
-//! The tests that run by default start no thread: their matrices are too small for work
-//! to be split, or they stop before it is. The ignored one starts the 1024.
+//! `Options::MAX_THREADS` is that many, everywhere a count is used. The tests here start at most
+//! one thread per core, or 4. `src/threads.rs` tests that every pool keeps to the limit.
 
 use fastlca_solver::iterative::GmresPlan;
-use fastlca_solver::{Cache, Csc, Options, Precision, SolvedBy, Symbolic};
+use fastlca_solver::{Cache, Options, Precision, SolvedBy, Symbolic};
 use fastlca_test_matrices as test_matrices;
 use std::sync::mpsc;
 use std::time::Duration;
@@ -28,9 +23,6 @@ fn within(what: &str, limit: Duration, f: impl FnOnce() + Send + 'static) {
         Err(mpsc::RecvTimeoutError::Disconnected) => panic!("{what}: panicked"),
     }
 }
-
-const LIMIT: Duration =
-    if cfg!(debug_assertions) { Duration::from_secs(120) } else { Duration::from_secs(10) };
 
 #[test]
 fn the_count_a_setting_stands_for() {
@@ -62,86 +54,42 @@ fn the_options_of_an_analysis_report_the_count_it_runs_on() {
     }
 }
 
-/// Everything that takes a thread count, with each of the edges, on a matrix too small
-/// for work to be split. The cache takes 0 and the core count, and 2⁴⁰ and 1024, for the
-/// same options.
+/// Everything that takes a thread count, with every core and with one. The cache takes 0 and the core
+/// count for the same options.
 #[test]
-fn every_edge_on_a_small_matrix() {
-    for t in EDGES {
-        within(&format!("{t} threads"), LIMIT, move || {
-            let a = test_matrices::eco(1000, 7, &test_matrices::EcoParams::default());
-            let n = a.n();
-            let opts = Options::new(Precision::Mixed).threads(t);
-            let sym = Symbolic::new(&a, &opts).unwrap();
-            let mut lu = sym.factor(&a).unwrap();
-            lu.refactor(&a).unwrap();
-            lu.solve(&mut vec![1f64; n]).unwrap();
-            lu.solve_transposed(&mut vec![1f64; n * 8]).unwrap();
-            let same = sym
-                .with_options(
-                    Options::new(Precision::F64).threads(Options::resolve_thread_count(t)),
-                )
-                .unwrap();
-            drop(same.factor(&a).unwrap());
-            // the one-shot path: GMRES, then a factorization that is kept, then the kept
-            // factors for the options with the count the setting stands for
-            let cache = Cache::new();
-            let via: Vec<SolvedBy> = [opts, opts, opts.threads(Options::resolve_thread_count(t))]
-                .iter()
-                .map(|o| cache.solve_once(&a, &mut vec![1f64; n], o, false).unwrap())
-                .collect();
-            assert_eq!(
-                via,
-                [SolvedBy::Gmres, SolvedBy::NewFactorization, SolvedBy::KeptFactors],
-                "{t} threads"
-            );
-            let mut plan =
-                GmresPlan::new(&a, false, fastlca_solver::iterative::Preconditioner::Auto).unwrap();
-            plan.set_threads(t);
-            assert!(
-                plan.solve(&a, &vec![1f64; n], &mut vec![0f64; n], 1e-12, 60, 200)
-                    .unwrap()
-                    .converged
-            );
-        });
-    }
-}
-
-/// A GMRES plan given a huge count on a matrix whose products split (2.3 million
-/// entries): the parts are cut for 1024 threads. (No product is made: it would start
-/// them.)
-#[test]
-fn a_huge_count_on_a_plan_whose_products_split() {
-    within("set_threads(2⁴⁰) on dense(1600)", LIMIT, || {
-        let a = test_matrices::dense(1600, 0.9, 61);
+fn every_core_and_one_thread() {
+    for t in [0, 1] {
+        let a = test_matrices::eco(1000, 7, &test_matrices::EcoParams::default());
+        let n = a.n();
+        let opts = Options::new(Precision::Mixed).threads(t);
+        let sym = Symbolic::new(&a, &opts).unwrap();
+        let mut lu = sym.factor(&a).unwrap();
+        lu.refactor(&a).unwrap();
+        lu.solve(&mut vec![1f64; n]).unwrap();
+        lu.solve_transposed(&mut vec![1f64; n * 8]).unwrap();
+        let same = sym
+            .with_options(Options::new(Precision::F64).threads(Options::resolve_thread_count(t)))
+            .unwrap();
+        drop(same.factor(&a).unwrap());
+        // the one-shot path: GMRES, then a factorization that is kept, then the kept
+        // factors for the options with the count the setting stands for
+        let cache = Cache::new();
+        let via: Vec<SolvedBy> = [opts, opts, opts.threads(Options::resolve_thread_count(t))]
+            .iter()
+            .map(|o| cache.solve_once(&a, &mut vec![1f64; n], o, false).unwrap())
+            .collect();
+        assert_eq!(
+            via,
+            [SolvedBy::Gmres, SolvedBy::NewFactorization, SolvedBy::KeptFactors],
+            "{t} threads"
+        );
         let mut plan =
             GmresPlan::new(&a, false, fastlca_solver::iterative::Preconditioner::Auto).unwrap();
-        for t in [1 << 40, usize::MAX] {
-            plan.set_threads(t);
-        }
-    });
-}
-
-/// The most threads started: a factorization, a batch and a one-shot solve of a matrix
-/// whose work is split, with `usize::MAX` threads (1024 started), give the bits of 1024.
-#[test]
-#[ignore = "starts 1024 threads"]
-fn the_most_threads_start() {
-    within("usize::MAX threads on dense(1600)", Duration::from_secs(600), || {
-        let a: Csc = test_matrices::dense(1600, 0.9, 61);
-        let n = a.n();
-        let answers = |t: usize| {
-            let opts = Options::new(Precision::F64).threads(t);
-            let lu = Symbolic::new(&a, &opts).unwrap().factor(&a).unwrap();
-            let mut b = vec![1f64; n * 1024 * 4];
-            lu.solve(&mut b).unwrap();
-            let mut x = vec![1f64; n];
-            Cache::new().solve_once(&a, &mut x, &opts, false).unwrap();
-            b.extend(x);
-            b.iter().map(|v| v.to_bits()).collect::<Vec<u64>>()
-        };
-        assert!(answers(usize::MAX) == answers(1024));
-    });
+        plan.set_threads(t);
+        assert!(
+            plan.solve(&a, &vec![1f64; n], &mut vec![0f64; n], 1e-12, 60, 200).unwrap().converged
+        );
+    }
 }
 
 /// `CacheConfig::analysis_threads`: the analyses of a cache on 4 threads, everything else

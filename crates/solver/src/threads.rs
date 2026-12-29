@@ -128,3 +128,18 @@ impl Pool<'_> {
         }
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::Threads;
+    use crate::Options;
+
+    /// Every pool of the crate is made from a `Threads`, so a count from a bad setting can't start
+    /// millions of threads. (None starts here.)
+    #[test]
+    fn no_count_is_above_the_limit() {
+        for count in [Options::MAX_THREADS + 1, 1 << 40, usize::MAX] {
+            assert_eq!(Threads::new(count).count(), Options::MAX_THREADS);
+        }
+    }
+}
