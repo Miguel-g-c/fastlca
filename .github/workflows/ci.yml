@@ -1,18 +1,14 @@
-# Linter and tests of the workspace libraries, of the Python packages and of the benchmarks. The
+# Linter and tests of the workspace libraries, of the Python package and of the benchmarks. The
 # benchmark crate (fastlca-benchmark) links SuiteSparse, so only the job `benchmarks` builds it.
 #
-# Every pull request push and every push to main: the Linux jobs `linux`, `python`,
-# `benchmarks` and `oldest-rust`, and in a public repository macOS and Windows too (`full`), where the runners
-# are free. In a private one those two are started by hand (Actions > CI > Run workflow, on
-# any branch), or once for the head commit of a pull request when the label `ci-full` is added
-# to it. To run them again on a later commit, remove the label and add it again.
+# Every push to a pull request and to main runs all the jobs, and a pull request needs all of them to
+# merge: the ruleset `main` of the repository lists them by name.
 #
 # Rust is the version in rust-toolchain.toml.
 name: CI
 
 on:
   pull_request:
-    types: [opened, synchronize, reopened, labeled]
   push:
     branches: [main]
   workflow_dispatch:
@@ -20,10 +16,9 @@ on:
 permissions:
   contents: read
 
-# a newer commit on the same pull request or branch cancels the run in progress; adding a
-# label is its own group, so it does not cancel the Linux run of the same commit
+# a newer commit on the same pull request or branch cancels the run in progress
 concurrency:
-  group: ci-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref }}-${{ github.event.label.name }}
+  group: ci-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
 env:
@@ -36,8 +31,6 @@ defaults:
 
 jobs:
   linux:
-    # adding a label does not change the commit, which already ran here
-    if: github.event.action != 'labeled'
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     env:
@@ -73,7 +66,6 @@ jobs:
   # the published crates and the bindings compile with the oldest Rust they declare. x86-64,
   # because the AVX-512 code is what needs it
   oldest-rust:
-    if: github.event.action != 'labeled'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
@@ -88,20 +80,14 @@ jobs:
           cargo "+$oldest" check --locked -p fastlca-solver -p fastlca -p fastlca-python -p fastlca-openlca
 
   python:
-    if: github.event.action != 'labeled'
     runs-on: ubuntu-24.04
     timeout-minutes: 30
-    strategy:
-      fail-fast: false
-      matrix:
-        # fastlca-brightway builds the package of python/ and runs on it
-        folder: [python, integrations/brightway]
     env:
       OPENBLAS_NUM_THREADS: "1"
     defaults:
       run:
         shell: bash
-        working-directory: ${{ matrix.folder }}
+        working-directory: python
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -112,7 +98,7 @@ jobs:
         run: rustup toolchain install --profile minimal --no-self-update
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
       - name: Build the package and install the tools
-        run: uv sync --locked ${{ matrix.folder == 'integrations/brightway' && '--group examples' || '' }}
+        run: uv sync --locked
       - name: Ruff
         run: uv run --no-sync ruff check && uv run --no-sync ruff format --check
       - name: ty
@@ -121,7 +107,6 @@ jobs:
         run: uv run --no-sync pytest -q -rs tests
 
   benchmarks:
-    if: github.event.action != 'labeled'
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     env:
@@ -164,25 +149,25 @@ jobs:
           uv run --no-sync bench report results/ci.jsonl
           uv run --no-sync bench chart results/ci.jsonl --output results/ci.svg
 
-  full:
-    if: >-
-      (!github.event.repository.private && github.event.action != 'labeled') ||
-      github.event_name == 'workflow_dispatch' ||
-      (github.event.action == 'labeled' && github.event.label.name == 'ci-full')
+  # the Rust tests on the other systems that have a wheel (`linux` runs them on x86-64)
+  tests:
     strategy:
       fail-fast: false
       matrix:
-        os: [macos-latest, windows-latest]
+        os: [ubuntu-24.04-arm, macos-latest, windows-latest]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 45
     env:
-      # the BLAS thread variable of each system (Accelerate on macOS, OpenBLAS on Windows)
+      # the BLAS thread variable of each system (Accelerate on macOS, OpenBLAS on the others)
       VECLIB_MAXIMUM_THREADS: "1"
       OPENBLAS_NUM_THREADS: "1"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - name: OpenBLAS (Linux)
+        if: runner.os == 'Linux'
+        run: sudo apt-get update -q && sudo apt-get install -y -q --no-install-recommends libopenblas-dev
       - name: OpenBLAS (Windows, the release archive)
         if: runner.os == 'Windows'
         shell: pwsh
