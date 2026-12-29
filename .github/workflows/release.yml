@@ -1,6 +1,8 @@
 # Builds and tests everything a release holds. It uploads only for a tag `v<version>`, after a
-# maintainer approves the environment `release`. Started by hand, it builds and tests, and the
-# files stay as artifacts of the run.
+# maintainer approves the environment `release`. For a pull request that changes how the packages are
+# built, and started by hand, it builds and tests, and the files stay as artifacts of the run.
+#
+# A tag can't be moved: start it by hand on main before a release, and make the tag when it passes.
 #
 # Both indexes trust this workflow by name, so there is no token to keep. PyPI: a trusted publisher
 # for `fastlca`, with this file and the environment `release`. crates.io: the same for both crates,
@@ -13,10 +15,27 @@ name: Release
 on:
   push:
     tags: ["v*"]
+  pull_request:
+    paths:
+      - .github/workflows/release.yml
+      - python/wheels/**
+      - python/pyproject.toml
+      - python/LICENSES_rust.txt
+      - Cargo.lock
+      - "**/Cargo.toml"
+      - rust-toolchain.toml
+      # how the solver links its BLAS and controls the threads of it
+      - crates/solver/build.rs
+      - crates/solver/src/blas_threads.rs
   workflow_dispatch:
 
 permissions:
   contents: read
+
+# a newer commit on the same pull request cancels the run in progress; a release is never canceled
+concurrency:
+  group: release-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
   CARGO_TERM_COLOR: always
