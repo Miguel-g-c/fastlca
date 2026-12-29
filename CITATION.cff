@@ -6,6 +6,8 @@ authors:
   - given-names: Miguel
     family-names: García-Casas
     orcid: https://orcid.org/0000-0003-3197-0563
+# the DOI of all the versions: Zenodo gives each release its own as well
+doi: 10.5281/zenodo.25771840
 license: MPL-2.0
 repository-code: https://github.com/Miguel-g-c/fastlca
 keywords:

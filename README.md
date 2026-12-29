@@ -3,6 +3,7 @@
 <p align="center">
   <a href="https://crates.io/crates/fastlca"><img alt="Version on crates.io" src="https://img.shields.io/crates/v/fastlca.svg"></a>
   <a href="https://pypi.org/project/fastlca/"><img alt="Version on PyPI" src="https://img.shields.io/pypi/v/fastlca.svg"></a>
+  <a href="https://doi.org/10.5281/zenodo.25771840"><img alt="DOI" src="https://zenodo.org/badge/DOI/10.5281/zenodo.25771840.svg"></a>
 </p>
 
 A fast sparse solver for life cycle assessment (LCA) and input-output models, written in Rust,
