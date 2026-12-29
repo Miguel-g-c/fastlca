@@ -6,6 +6,13 @@
   <a href="https://doi.org/10.5281/zenodo.25771840"><img alt="DOI" src="https://zenodo.org/badge/DOI/10.5281/zenodo.25771840.svg"></a>
 </p>
 
+<p align="center">
+  <b>Rust documentation</b>:
+  <a href="https://docs.rs/fastlca/latest/fastlca/">fastlca</a>
+  -
+  <a href="https://docs.rs/fastlca-solver/latest/fastlca_solver/">fastlca-solver</a>
+</p>
+
 A fast sparse solver for life cycle assessment (LCA) and input-output models, written in Rust,
 with a Python package.
 
