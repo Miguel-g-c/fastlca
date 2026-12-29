@@ -39,6 +39,10 @@ uv sync               # builds the extension and installs it in .venv
 uv run pytest tests
 ```
 
+GitHub runs the Rust tests and those of `python/` and `benchmarks/` on every pull request. If you change an
+integration, run its own tests: `uv run pytest tests` in `integrations/brightway`, or
+`integrations/openlca/test/olca_core.sh`.
+
 ## Before a pull request
 
 ```bash
